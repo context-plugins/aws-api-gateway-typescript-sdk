@@ -1,0 +1,27 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { apiSchema, type Api } from "./api.js";
+
+export type GetApisResponse = {
+  /** The elements from this collection. */
+  items?: Api[];
+  /**
+   * The next page of elements from this collection. Not valid for the last element of the
+   * collection.
+   */
+  nextToken?: string;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const getApisResponseSchema: Schema<GetApisResponse> = s.object<GetApisResponse>(
+  {
+    items: s.optional(s.array(s.lazy(() => apiSchema))),
+    nextToken: s.optional(s.string()),
+    _keysMap: {
+      items: "Items",
+      nextToken: "NextToken",
+    },
+  },
+  { additionalProperties: s.json() },
+);

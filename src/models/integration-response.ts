@@ -1,0 +1,58 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import {
+  contentHandlingVariantAyijchSchema,
+  type ContentHandlingVariantAyijch,
+} from "./content-handling-variant-ayijch.js";
+
+export type IntegrationResponse = {
+  /**
+   * Specifies the status code that is used to map the integration response to an existing
+   * MethodResponse.
+   */
+  statusCode?: string;
+  /**
+   * Specifies the regular expression (regex) pattern used to choose an integration response based
+   * on the response from the back end. For example, if the success response returns nothing and the
+   * error response returns some string, you could use the .+ regex to match error response.
+   * However, make sure that the error response does not contain any newline (\n) character in such
+   * cases. If the back end is an Lambda function, the Lambda function error header is matched. For
+   * all other HTTP and Amazon Web Services back ends, the HTTP status code is matched.
+   */
+  selectionPattern?: string;
+  /**
+   * A key-value map specifying response parameters that are passed to the method response from the
+   * back end. The key is a method response header parameter name and the mapped value is an
+   * integration response header value, a static value enclosed within a pair of single quotes, or a
+   * JSON expression from the integration response body. The mapping key must match the pattern of
+   * method.response.header.{name}, where name is a valid and unique header name. The mapped
+   * non-static value must match the pattern of integration.response.header.{name} or
+   * integration.response.body.{JSON-expression}, where name is
+   */
+  responseParameters?: Record<string, string>;
+  /**
+   * Specifies the templates used to transform the integration response body. Response templates are
+   * represented as a key/value map, with a content-type as the key and a template as the value.
+   */
+  responseTemplates?: Record<string, string>;
+  /**
+   * Specifies how to handle response payload content type conversions. Supported values are
+   * CONVERT_TO_BINARY and CONVERT_TO_TEXT, with the following behaviors: If this property is not
+   * defined, the response payload will be passed through from the integration response to the
+   * method response without modification.
+   */
+  contentHandling?: ContentHandlingVariantAyijch;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const integrationResponseSchema: Schema<IntegrationResponse> = s.object<IntegrationResponse>(
+  {
+    statusCode: s.optional(s.string()),
+    selectionPattern: s.optional(s.string()),
+    responseParameters: s.optional(s.record(s.string(), s.string())),
+    responseTemplates: s.optional(s.record(s.string(), s.string())),
+    contentHandling: s.optional(s.lazy(() => contentHandlingVariantAyijchSchema)),
+  },
+  { additionalProperties: s.json() },
+);
